@@ -1,8 +1,8 @@
 # 《星際生態守護者》HackMD 繳交文件：遊戲功能介紹、操作過程與 AI 協作歷程
 
 > 📌 **本文件用途**：直接複製貼上至 **HackMD** 繳交（涵蓋「遊戲功能介紹」、「操作過程」、「問 AI 過程」三大部分）。  
-> 🌐 **GitHub 儲存庫**：`https://github.com/<你的帳號>/<你的儲存庫名稱>`  
-> 🎮 **線上試玩（GitHub Pages）**：`https://<你的帳號>.github.io/<你的儲存庫名稱>/`
+> 🌐 **GitHub 儲存庫**：https://github.com/Chaserwum/-  
+> 🎮 **線上試玩（GitHub Pages）**：https://chaserwum.github.io/-/
 
 ---
 
