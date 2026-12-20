@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>星際生態守護者：太陽系與地球救援大作戰</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" type="text/css" href="style.css" />
+    <script src="libraries/p5.min.js"></script>
+  </head>
+
+  <body>
+    <div id="game-root">
+      <!-- p5.js canvas mounts here -->
+      <div id="canvas-holder"></div>
+
+      <!-- ===== TOP HUD (PLAY SCENE) ===== -->
+      <header id="hud" class="hud hidden" aria-label="遊戲狀態列">
+        <div class="hud-left">
+          <div class="hud-pill score-pill" title="總分">
+            <span class="pill-icon">⭐</span>
+            <span id="hud-score">0</span>
+            <span id="hud-combo" class="combo-badge hidden">x2</span>
+          </div>
+          <div class="hud-pill hearts-pill" title="生態護盾生命值">
+            <span id="hud-hearts" class="hearts-row">❤️❤️❤️</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-pill crystals-pill" title="已收集的生態能量晶核">
+            <span class="crystal-label">晶核</span>
+            <div class="crystal-slots">
+              <span id="crystal-1" class="crystal-slot locked" title="天文星辰晶核">✦</span>
+              <span id="crystal-2" class="crystal-slot locked" title="海洋水文晶核">✦</span>
+              <span id="crystal-3" class="crystal-slot locked" title="永續森林晶核">✦</span>
+            </div>
+            <span id="hud-progress" class="progress-text">0/6 題</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-bobo-chat" class="icon-btn" type="button" title="詢問波波探索提示 (H)">
+            🦉 提示
+          </button>
+          <button id="btn-mute" class="icon-btn" type="button" title="開關音樂與音效 (M)">
+            🔊
+          </button>
+          <button id="btn-help" class="icon-btn" type="button" title="操作說明">
+            ❓
+          </button>
+        </div>
+      </header>
+
+      <!-- ===== FLOATING TOAST / BOBO EXPLORE TIP ===== -->
+      <div id="explore-banner" class="explore-banner hidden">
+        <span id="explore-banner-text">往右走接近「天文長老·星瞳」，開始第一關試煉吧！</span>
+      </div>
+
+      <!-- ===== SCENE 1: TITLE OVERLAY ===== -->
+      <section id="overlay-title" class="scene-overlay">
+        <div class="title-card">
+          <div class="grade-tag">國小五～六年級自然科學互動教學遊戲</div>
+          <h1 class="game-title">星際生態守護者</h1>
+          <p class="game-subtitle">太陽系與地球救援大作戰</p>
+          <p class="game-desc">
+            化身探險員<strong>小星</strong>，帶著智慧貓頭鷹機器人<strong>波波</strong>，
+            依序拜訪三位自然守護者，通過太陽系、水循環與永續生態試煉，集齊 3 顆生態能量晶核！
+          </p>
+
+          <div class="character-strip">
+            <div class="char-chip"><span>🧭</span>玩家：小星</div>
+            <div class="char-chip"><span>🔭</span>提問者1：星瞳</div>
+            <div class="char-chip"><span>💧</span>提問者2：露比</div>
+            <div class="char-chip"><span>🌿</span>提問者3：奧克</div>
+            <div class="char-chip highlight"><span>🦉</span>提示角色：波波</div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start-game" class="btn-primary btn-lg" type="button">
+              🚀 開始冒險
+            </button>
+            <button id="btn-open-howto" class="btn-secondary" type="button">
+              📖 操作與玩法說明
+            </button>
+          </div>
+          <p class="device-note">支援電腦鍵盤滑鼠 與 手機觸控遊玩</p>
+        </div>
+      </section>
+
+      <!-- ===== SCENE 2: INTRO STORY OVERLAY ===== -->
+      <section id="overlay-intro" class="scene-overlay hidden">
+        <div class="story-box">
+          <div class="story-header">
+            <div class="story-portrait-wrap">
+              <div id="story-portrait" class="sprite-portrait"></div>
+            </div>
+            <div class="story-meta">
+              <span id="story-step-badge" class="step-badge">序章 1 / 4</span>
+              <h2 id="story-speaker" class="story-speaker">星際生態警報系統</h2>
+            </div>
+            <button id="btn-skip-intro" class="btn-ghost" type="button">跳過劇情 ⏭</button>
+          </div>
+          <p id="story-text" class="story-text"></p>
+          <div class="story-footer">
+            <span class="story-hint-key">按空白鍵 / Enter 或點擊繼續</span>
+            <button id="btn-next-story" class="btn-primary" type="button">繼續 ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== QUIZ MODAL (DURING PLAY SCENE) ===== -->
+      <section id="overlay-quiz" class="scene-overlay quiz-backdrop hidden" role="dialog" aria-modal="true">
+        <div id="quiz-card" class="quiz-card">
+          <div class="quiz-header">
+            <div class="npc-badge-group">
+              <div id="quiz-npc-portrait" class="sprite-portrait small"></div>
+              <div>
+                <div id="quiz-npc-name" class="quiz-npc-name">天文長老·星瞳</div>
+                <div id="quiz-topic-tag" class="quiz-topic-tag">太陽系與宇宙</div>
+              </div>
+            </div>
+            <div class="quiz-progress-badge" id="quiz-q-counter">試煉第 1 / 2 題</div>
+          </div>
+
+          <div id="quiz-npc-greeting" class="quiz-greeting"></div>
+          <h3 id="quiz-question" class="quiz-question">題目載入中…</h3>
+
+          <!-- Hint Companion Panel (Bobo) -->
+          <div class="hint-row">
+            <button id="btn-call-bobo" class="btn-bobo" type="button">
+              🦉 不知道答案？呼叫波波給提示 <span class="key-cap">H</span>
+            </button>
+          </div>
+
+          <div id="bobo-hint-box" class="bobo-hint-box hidden">
+            <div id="bobo-hint-portrait" class="sprite-portrait bobo-mini"></div>
+            <div class="bobo-hint-content">
+              <div class="bobo-name">💡 智慧貓頭鷹·波波的提示：</div>
+              <p id="bobo-hint-text"></p>
+            </div>
+          </div>
+
+          <!-- 4 Options -->
+          <div id="quiz-options" class="quiz-options">
+            <button class="option-btn" data-opt="A" type="button"><span class="opt-key">A</span><span class="opt-label"></span></button>
+            <button class="option-btn" data-opt="B" type="button"><span class="opt-key">B</span><span class="opt-label"></span></button>
+            <button class="option-btn" data-opt="C" type="button"><span class="opt-key">C</span><span class="opt-label"></span></button>
+            <button class="option-btn" data-opt="D" type="button"><span class="opt-key">D</span><span class="opt-label"></span></button>
+          </div>
+
+          <!-- Immediate Feedback & Science Explanation -->
+          <div id="quiz-feedback" class="quiz-feedback hidden">
+            <div id="feedback-title" class="feedback-title"></div>
+            <p id="feedback-explain" class="feedback-explain"></p>
+            <div class="feedback-actions">
+              <button id="btn-quiz-next" class="btn-primary" type="button">下一題 ▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SCENE 4 & 5: ENDING OVERLAY (VICTORY / DEFEAT) ===== -->
+      <section id="overlay-ending" class="scene-overlay hidden">
+        <div id="ending-card" class="ending-card">
+          <div id="ending-badge" class="ending-badge">任務完成！</div>
+          <h2 id="ending-title" class="ending-title">星際生態方舟修復成功！</h2>
+          <p id="ending-story" class="ending-story"></p>
+
+          <div class="ending-stats">
+            <div class="stat-box">
+              <div class="stat-label">最終得分</div>
+              <div id="end-score" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">答對題數</div>
+              <div id="end-accuracy" class="stat-value">0 / 6</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">獲得稱號</div>
+              <div id="end-rank" class="stat-value rank-text">見習探險員</div>
+            </div>
+          </div>
+
+          <div id="ending-review" class="ending-review hidden">
+            <h4>📚 學習回顧重點</h4>
+            <ul id="ending-review-list"></ul>
+          </div>
+
+          <div class="ending-actions">
+            <button id="btn-replay" class="btn-primary btn-lg" type="button">🔄 再玩一次（重新抽題）</button>
+            <button id="btn-back-title" class="btn-secondary" type="button">🏠 返回主畫面</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HOW TO PLAY MODAL ===== -->
+      <section id="overlay-howto" class="scene-overlay quiz-backdrop hidden">
+        <div class="howto-card">
+          <div class="howto-head">
+            <h3>📖 操作與遊戲說明</h3>
+            <button id="btn-close-howto" class="icon-btn" type="button">✕</button>
+          </div>
+          <div class="howto-body">
+            <div class="howto-section">
+              <h4>🎯 過關目標</h4>
+              <p>操控探險員<strong>小星</strong>依序接近三位守護者（星瞳、露比、奧克），每位守護者會從自然科學題庫隨機抽出 <strong>2 題</strong>考驗你。集滿 3 顆能量晶核即獲勝；若 3 顆生態護盾❤️全部歸零則任務失敗。</p>
+            </div>
+            <div class="howto-section">
+              <h4>⌨️ 電腦操作</h4>
+              <ul>
+                <li><strong>方向鍵 / WASD</strong>：移動小星（也可以直接用滑鼠點擊地面移動！）</li>
+                <li><strong>接近守護者</strong>：自動觸發問答（或按 <code>E</code> / <code>空白鍵</code> 互動）</li>
+                <li><strong>數字鍵 1～4</strong>：快速選擇 A～D 答案</li>
+                <li><strong>H 鍵</strong>：呼叫貓頭鷹機器人<strong>波波</strong>提供解題提示</li>
+                <li><strong>M 鍵</strong>：開關背景音樂與音效</li>
+              </ul>
+            </div>
+            <div class="howto-section">
+              <h4>📱 手機／平板操作</h4>
+              <ul>
+                <li>點擊畫面上的<strong>左右方向按鈕</strong>，或<strong>直接點擊地面</strong>即可控制小星前往守護者身邊！</li>
+                <li>答題時直接觸控大按鈕作答，卡關時點擊<strong>「呼叫波波給提示」</strong>獲得線索。</li>
+              </ul>
+            </div>
+            <div class="howto-section">
+              <h4>🏆 計分規則</h4>
+              <p>每答對一題 <strong>+100 分</strong>；連續答對享連擊加分（+20×連擊）；不使用提示獨立答對額外 <strong>+20 分</strong>！答錯扣除 1 顆護盾❤️並顯示科學解析。</p>
+            </div>
+          </div>
+          <div class="howto-foot">
+            <button id="btn-howto-ok" class="btn-primary" type="button">我知道了！</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MOBILE / TOUCH CONTROLS ===== -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="觸控方向控制">
+        <div class="dpad-group">
+          <button id="btn-move-left" class="touch-btn" type="button" aria-label="向左移動">◀</button>
+          <button id="btn-move-right" class="touch-btn" type="button" aria-label="向右移動">▶</button>
+        </div>
+        <div class="action-group">
+          <button id="btn-touch-action" class="touch-btn action-btn" type="button">💬 互動</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="sound.js"></script>
+    <script src="sketch.js"></script>
+  </body>
+</html>
