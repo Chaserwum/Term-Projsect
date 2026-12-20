@@ -19,19 +19,3 @@
 python3 -m http.server 8000
 ```
 接著用瀏覽器開啟 `http://localhost:8000` 即可遊玩！
-
-## 🌐 上傳 GitHub 與開啟 GitHub Pages 步驟
-1. 在 GitHub 建立一個新的公開儲存庫（例如 `astro-eco-guardian`）。
-2. 將本資料夾所有檔案上傳（或使用 `git push`）至該儲存庫的 `main` 分支。
-3. 進入該儲存庫的 **Settings → Pages**：
-   - **Source** 選擇 `Deploy from a branch`
-   - **Branch** 選擇 `main` 與 `/ (root)`，點擊 **Save**。
-4. 等待約 1–2 分鐘，即可在頁面頂部看到可分享的遊戲網址：`https://<你的帳號>.github.io/<儲存庫名稱>/`。
-
-## ✅ 課程 6 項繳交檢核表
-- [ ] **1. GitHub 網址**（含 GitHub Pages 線上試玩連結）
-- [ ] **2. 完整的程式碼壓縮檔**（`星際生態守護者_完整程式碼.zip`）
-- [ ] **3. HackMD 連結（遊戲功能介紹、操作過程、問 AI 過程）**（複製 `HackMD_遊戲介紹與AI協作紀錄.md` 貼上 HackMD）
-- [ ] **4. md 壓縮檔案**（`星際生態守護者_MD文件.zip`）
-- [ ] **5. 專案報告書（HackMD 連結）**（複製 `專案報告書.md` 貼上 HackMD）
-- [ ] **6. 專案報告書（檔案上傳 iClass）**（上傳 `專案報告書.md`）
